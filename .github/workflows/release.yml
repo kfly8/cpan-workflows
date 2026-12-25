@@ -1,0 +1,68 @@
+# Publishes a tag on CPAN, then on GitHub
+name: release
+on:
+  workflow_call:
+    secrets:
+      PAUSE_TOKEN:
+        description: From the environment "pause" of the caller
+        required: true
+permissions: {}
+jobs:
+  build:
+    if: github.ref_type == 'tag'
+    permissions:
+      attestations: write
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/build.yml
+
+  # Apart from the build, so that nothing coming from CPAN runs with what it takes to publish. The other jobs of the
+  # caller could replace the artifact: check that it comes from build.yml.
+  pause:
+    needs: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    environment: pause # has the token, and only accepts the tags of the versions
+    permissions:
+      attestations: read
+    env:
+      # Not release/*.tar.gz: only the upload to PAUSE includes the hidden files, which would not have been verified
+      ARCHIVE: release/${{ needs.build.outputs.archive }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-${{ github.ref_name }}
+          path: release
+      - &verify
+        run: |
+          gh attestation verify "$ARCHIVE" --repo "$GITHUB_REPOSITORY" --source-ref "$GITHUB_REF" \
+            --signer-workflow "$SIGNER/.github/workflows/build.yml" --signer-digest "$SIGNER_SHA"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGNER: ${{ job.workflow_repository }}
+          SIGNER_SHA: ${{ job.workflow_sha }}
+      - uses: skaji/action-pause-upload@5a97e01abbc706d80964d6ea1e52c43293b4d8a5 # v1.0.0
+        with:
+          files: ${{ env.ARCHIVE }}
+          pause-token: ${{ secrets.PAUSE_TOKEN }}
+
+  # Another job, to be able to run it again: PAUSE does not accept the same file twice
+  github:
+    needs: [build, pause]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      attestations: read
+      contents: write
+    env:
+      # Not release/*.tar.gz: only the upload to PAUSE includes the hidden files, which would not have been verified
+      ARCHIVE: release/${{ needs.build.outputs.archive }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-${{ github.ref_name }}
+          path: release
+      - *verify
+      - run: gh release create "$GITHUB_REF_NAME" "$ARCHIVE" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

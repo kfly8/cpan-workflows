@@ -1,0 +1,6 @@
+# What prepares and builds the distribution, see .github/workflows/{tagpr,build}.yml
+requires 'Minilla', '== v3.3.2';
+requires 'Module::Build::Tiny', '== 0.053';
+requires 'Pod::Markdown::Github', '== 0.04';
+requires 'Software::License', '== 0.104007';    # for the licenses
+requires 'Version::Next', '== 1.000';           # for minil prepare

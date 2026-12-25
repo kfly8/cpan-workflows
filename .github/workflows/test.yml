@@ -1,0 +1,100 @@
+# Tests a module on each version of Perl, and what its release will do
+name: test
+on:
+  workflow_call:
+    inputs:
+      perl:
+        description: Versions of Perl, as a JSON array
+        type: string
+        default: '["5.44", "5.42", "5.40", "5.38", "5.36", "5.34", "5.32", "5.30", "5.28", "5.26", "5.24"]'
+      modules:
+        description: Modules to install in addition to the cpanfile, for the tests skipped without them
+        type: string
+        default: ""
+      integration-modules:
+        description: The same, but only on Perl 5.42 and 5.40
+        type: string
+        default: ""
+      coverage:
+        description: Whether to send the coverage to Coveralls
+        type: boolean
+        default: false
+permissions: {}
+jobs:
+  # Nothing coming from CPAN is locked, on purpose: the tests have to fail when a new version of a dependency breaks the
+  # module, as it would for the users. This job can only read the repository, and publishes nothing.
+  perl:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        perl: ${{ fromJSON(inputs.perl) }}
+    name: Perl ${{ matrix.perl }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shogo82148/actions-setup-perl@5ea674d4659deeadfc66a192e90a239404c012f2 # v1.44.6
+        with:
+          perl-version: ${{ matrix.perl }}
+          enable-modules-cache: false
+      - run: cpm install -g --with-all
+      - if: inputs.modules != ''
+        run: cpm install -g $MODULES
+        env:
+          MODULES: ${{ inputs.modules }}
+      - if: inputs.integration-modules != '' && contains(fromJSON('["5.42", "5.40"]'), matrix.perl)
+        run: cpm install -g $MODULES
+        env:
+          MODULES: ${{ inputs.integration-modules }}
+      - if: matrix.perl >= 5.36
+        run: cpm install -g Test2::Tools::FastCheck
+      - run: perl Build.PL
+      - run: ./Build
+      - run: ./Build test
+      - if: inputs.coverage && matrix.perl == '5.42'
+        run: |
+          cpm install -g Devel::Cover::Report::Coveralls
+          cover -test -report coveralls -ignore_re '^/opt'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  # What tagpr.yml and build.yml do, before a release needs it
+  dist:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+      - run: mv minilla author "$RUNNER_TEMP"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the contributors come from the history, and the previous versions from the tags
+          persist-credentials: false
+      - uses: shogo82148/actions-setup-perl@5ea674d4659deeadfc66a192e90a239404c012f2 # v1.44.6
+        with:
+          perl-version: "5.42.3" # exact, to get the same archive
+          enable-modules-cache: false
+      - run: cpm install -g --no-default-resolvers --resolver 02packages,02packages.details.txt,https://cpan.metacpan.org
+        working-directory: ${{ runner.temp }}/minilla
+      # tagpr goes on when minil prepare fails: its pull request would release META.json with the previous version
+      - run: perl "$RUNNER_TEMP/author/check-version.pl"
+      - run: minil prepare v999.0.0
+      # Twice, as it has to give the same archive
+      - run: |
+          for directory in first second; do
+            mkdir "$RUNNER_TEMP/$directory"
+            minil dist --skip-prepare --no-test
+            mv ./*.tar.gz "$RUNNER_TEMP/$directory"
+          done
+          diff --recursive "$RUNNER_TEMP/first" "$RUNNER_TEMP/second"
+          sha256sum "$RUNNER_TEMP"/first/*
+          tar --list --file "$RUNNER_TEMP"/first/*.tar.gz

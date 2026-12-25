@@ -1,0 +1,55 @@
+# Builds the distribution of a tag, and attests where it comes from. A workflow of its own: this is what
+# gh attestation verify --signer-workflow checks.
+name: build
+on:
+  workflow_call:
+    outputs:
+      archive:
+        description: Name of the archive, in the artifact release-<tag>
+        value: ${{ jobs.build.outputs.archive }}
+permissions: {}
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      attestations: write
+      contents: read
+      id-token: write
+    outputs:
+      archive: ${{ steps.dist.outputs.archive }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+      - run: mv minilla author "$RUNNER_TEMP"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the previous versions come from the tags
+          persist-credentials: false
+      - uses: shogo82148/actions-setup-perl@5ea674d4659deeadfc66a192e90a239404c012f2 # v1.44.6
+        with:
+          perl-version: "5.42.3" # exact, to get the same archive
+          # The jobs running the tests could write in this cache, and their dependencies are not locked
+          enable-modules-cache: false
+      - run: cpm install -g --no-default-resolvers --resolver 02packages,02packages.details.txt,https://cpan.metacpan.org
+        working-directory: ${{ runner.temp }}/minilla
+      - run: perl "$RUNNER_TEMP/author/check-version.pl" "$GITHUB_REF_NAME"
+      # From the files of the tag as they are: tagpr.yml has prepared them, and the caller runs the tests
+      - id: dist
+        run: |
+          minil dist --skip-prepare --no-test
+          archive=$(basename ./*-"$GITHUB_REF_NAME".tar.gz)
+          test -f "$archive"
+          echo "archive=$archive" >> "$GITHUB_OUTPUT"
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ steps.dist.outputs.archive }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-${{ github.ref_name }}
+          path: ${{ steps.dist.outputs.archive }}
+          if-no-files-found: error
+          retention-days: 30 # as long as a job can be run again

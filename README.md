@@ -1,0 +1,132 @@
+# cpan-workflows
+
+Reusable workflows of GitHub Actions, shared by the CPAN modules of [kfly8](https://metacpan.org/author/KFLY) written with
+[Minilla](https://metacpan.org/pod/Minilla). They test a module, and publish it when a pull request gets merged.
+
+| Workflow | |
+| --- | --- |
+| [`test.yml`](.github/workflows/test.yml) | Tests on Perl 5.24 to 5.44, and builds the distribution as a release would |
+| [`tagpr.yml`](.github/workflows/tagpr.yml) | Keeps a pull request open with the next release, thanks to [tagpr](https://github.com/Songmu/tagpr) and `minil prepare` |
+| [`release.yml`](.github/workflows/release.yml) | Builds and attests the archive ([`build.yml`](.github/workflows/build.yml)), uploads it to PAUSE, then creates the release on GitHub |
+
+## Release a module
+
+1. Each pull request describes what the users will notice under `{{$NEXT}}` in `Changes`.
+2. tagpr keeps a pull request open: the new version, `Changes` and `META.json`. Approve its CI, on its page.
+3. The next version is a patch: v1.0.1 after v1.0.0. For another one, give the label `tagpr:minor` or `tagpr:major` to this
+   pull request, then run the workflow `tagpr` again.
+4. Merge it. This cannot be undone: PAUSE does not accept the same version twice.
+
+When a job fails, run it again from its page.
+
+Anybody can check where an archive comes from:
+
+```sh
+gh attestation verify kura-v1.0.0.tar.gz --repo kfly8/kura \
+    --signer-workflow kfly8/cpan-workflows/.github/workflows/build.yml
+```
+
+## Use them in a module
+
+Replace `<commit>` by the full SHA of a release of this repository. Dependabot updates it.
+
+`.github/workflows/test.yml`
+
+```yaml
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call: # by release.yml
+permissions:
+  contents: read
+jobs:
+  test:
+    uses: kfly8/cpan-workflows/.github/workflows/test.yml@<commit> # v1.0.0
+```
+
+`.github/workflows/tagpr.yml`
+
+```yaml
+name: tagpr
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # after having changed the labels of the pull request
+permissions: {}
+# One after the other, and all of them: only the run of its merge commit creates the tag
+concurrency:
+  group: tagpr
+  queue: max
+jobs:
+  tagpr:
+    permissions:
+      actions: write
+      contents: write
+      issues: read
+      pull-requests: write
+    uses: kfly8/cpan-workflows/.github/workflows/tagpr.yml@<commit> # v1.0.0
+```
+
+`.github/workflows/release.yml`
+
+```yaml
+name: release
+on:
+  workflow_dispatch: # by tagpr.yml, on the tag
+permissions: {}
+concurrency:
+  group: release-${{ github.ref }}
+jobs:
+  test:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/test.yml
+  release:
+    needs: test
+    permissions:
+      attestations: write
+      contents: write
+      id-token: write
+    uses: kfly8/cpan-workflows/.github/workflows/release.yml@<commit> # v1.0.0
+    secrets:
+      PAUSE_TOKEN: ${{ secrets.PAUSE_TOKEN }}
+```
+
+`.tagpr`
+
+```ini
+[tagpr]
+    releaseBranch = main
+    command = minil prepare "$TAGPR_NEXT_VERSION"
+    changelog = false
+    versionFile = lib/My/Module.pm
+    vPrefix = true
+    release = false
+```
+
+And in `minil.toml`, `do_not_upload_to_cpan = true` under `[release]`.
+
+Then, in the settings of the repository:
+
+- Actions: allow GitHub Actions to create pull requests, and require actions to be pinned to a full-length commit SHA.
+- Environments: `pause`, restricted to the tags `v*`, with the secret `PAUSE_TOKEN`
+  ([create one](https://pause.perl.org/pause/authenquery?ACTION=new_token)).
+
+### From versions such as 0.10
+
+tagpr only knows versions such as v1.2.3. For CPAN, 0.10 is v0.100.0, and v0.11.0 is older than it. Before the first release,
+add the tag `v0.100.0` to the commit of 0.10: the next version is then v0.100.1, or v1.0.0 with the label `tagpr:major`.
+[`check-version.pl`](author/check-version.pl) refuses the ones CPAN would see as older.
+
+## What is locked
+
+- Actions: by the SHA of their commit. None of them uses another one.
+- Minilla and its dependencies, which build what gets published: [`minilla/`](minilla) has a `cpanfile`, and an index of CPAN
+  reduced to what it needs. `cpm` cannot install anything else. After having changed the `cpanfile`, run
+  `perl author/lock.pl minilla` with Perl 5.42 and Carton.
+- The dependencies of the tests are not, on purpose: they have to fail when a new version of a dependency breaks the module, as
+  it would for the users. These jobs can only read the repository.
+
+To release this repository, create a release on GitHub with the next tag. Each module gets a pull request of Dependabot.
