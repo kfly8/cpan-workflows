@@ -5,7 +5,7 @@ Reusable workflows of GitHub Actions, shared by the CPAN modules of [kfly8](http
 
 | Workflow | |
 | --- | --- |
-| [`test.yml`](.github/workflows/test.yml) | Tests on Perl 5.24 to 5.44, and builds the distribution as a release would |
+| [`test.yml`](.github/workflows/test.yml) | Tests on Perl 5.24 to 5.44, and builds the distribution as a release would ([`dist.yml`](.github/workflows/dist.yml)) |
 | [`tagpr.yml`](.github/workflows/tagpr.yml) | Keeps a pull request open with the next release, thanks to [tagpr](https://github.com/Songmu/tagpr) and `minil prepare` |
 | [`release.yml`](.github/workflows/release.yml) | Builds and attests the archive ([`build.yml`](.github/workflows/build.yml)), uploads it to PAUSE, then creates the release on GitHub |
 
@@ -45,6 +45,8 @@ jobs:
   test:
     uses: kfly8/cpan-workflows/.github/workflows/test.yml@<commit> # v1.0.0
 ```
+
+A module with its own tests can call `dist.yml` instead of `test.yml`.
 
 `.github/workflows/tagpr.yml`
 

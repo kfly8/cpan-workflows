@@ -62,39 +62,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
-  # What tagpr.yml and build.yml do, before a release needs it
   dist:
-    runs-on: ubuntu-26.04
-    timeout-minutes: 15
     permissions:
       contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: ${{ job.workflow_repository }}
-          ref: ${{ job.workflow_sha }}
-          persist-credentials: false
-      - run: mv minilla author "$RUNNER_TEMP"
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0 # the contributors come from the history, and the previous versions from the tags
-          persist-credentials: false
-      - uses: shogo82148/actions-setup-perl@5ea674d4659deeadfc66a192e90a239404c012f2 # v1.44.6
-        with:
-          perl-version: "5.42.3" # exact, to get the same archive
-          enable-modules-cache: false
-      - run: cpm install -g --no-default-resolvers --resolver 02packages,02packages.details.txt,https://cpan.metacpan.org
-        working-directory: ${{ runner.temp }}/minilla
-      # tagpr goes on when minil prepare fails: its pull request would release META.json with the previous version
-      - run: perl "$RUNNER_TEMP/author/check-version.pl"
-      - run: minil prepare v999.0.0
-      # Twice, as it has to give the same archive
-      - run: |
-          for directory in first second; do
-            mkdir "$RUNNER_TEMP/$directory"
-            minil dist --skip-prepare --no-test
-            mv ./*.tar.gz "$RUNNER_TEMP/$directory"
-          done
-          diff --recursive "$RUNNER_TEMP/first" "$RUNNER_TEMP/second"
-          sha256sum "$RUNNER_TEMP"/first/*
-          tar --list --file "$RUNNER_TEMP"/first/*.tar.gz
+    uses: ./.github/workflows/dist.yml
