@@ -113,8 +113,16 @@ And in `minil.toml`, `do_not_upload_to_cpan = true` under `[release]`.
 Then, in the settings of the repository:
 
 - Actions: allow GitHub Actions to create pull requests, and require actions to be pinned to a full-length commit SHA.
-- Environments: `pause`, restricted to the tags `v*`, with the secret `PAUSE_TOKEN`
-  ([create one](https://pause.perl.org/pause/authenquery?ACTION=new_token)).
+- Environments: `pause`, restricted to the tags `v*`, with the secret `PAUSE_TOKEN`: see below.
+
+### The token of PAUSE
+
+All the modules share one token, as PAUSE cannot restrict it to a module. It expires after 180 days at most. To replace it:
+
+1. [Create a token](https://pause.perl.org/pause/authenquery?ACTION=new_token). PAUSE shows it only once.
+2. Run `sh author/set-token.sh`, which asks for it, and stores it in the environment `pause` of each repository listed by
+   [`author/modules.txt`](author/modules.txt). It requires the [GitHub CLI](https://cli.github.com/).
+3. Once it has printed `ok` for all of them, revoke the previous token, from the list of tokens of PAUSE.
 
 ### From versions such as 0.10
 
