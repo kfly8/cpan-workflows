@@ -34,6 +34,6 @@ jobs:
           minil prepare v0.100.1
           perl "$GITHUB_WORKSPACE/author/check-version.pl" v0.100.1
           minil prepare v0.99.0
-          ! perl "$GITHUB_WORKSPACE/author/check-version.pl"
+          if perl "$GITHUB_WORKSPACE/author/check-version.pl"; then exit 1; fi # older than 0.10
           minil dist --skip-prepare --no-test
           test -f Sample-v0.99.0.tar.gz

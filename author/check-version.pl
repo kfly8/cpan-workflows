@@ -20,7 +20,7 @@ my $meta    = CPAN::Meta->load_file('META.json')->version;
 die "The version is $version in $file, and $meta in META.json\n" unless "$version" eq $meta;
 die "The version is $version in $file, but the tag is $tag\n" if defined $tag && "$version" ne $tag;
 
-my @tags = grep { /\Av?[0-9]+(?:\.[0-9]+)+\z/ } split /\n/, `git tag --list`;
+my @tags = grep { /\Av?[0-9]+(?:\.[0-9]+)*\z/ } split /\n/, `git tag --list`;
 my ($latest) = sort { version->parse($b) <=> version->parse($a) } @tags;
 die "$version is older than $latest\n" if defined $latest && version->parse($version) < version->parse($latest);
 
