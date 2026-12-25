@@ -4,3 +4,6 @@ requires 'Module::Build::Tiny', '== 0.053';
 requires 'Pod::Markdown::Github', '== 0.04';
 requires 'Software::License', '== 0.104007';    # for the licenses
 requires 'Version::Next', '== 1.000';           # for minil prepare
+# For the modules in XS, whose Build.PL needs them to prepare the archive: Syntax-Keyword-Assert
+requires 'Module::Build', '== 0.4234';
+requires 'XS::Parse::Keyword::Builder', '== 0.52';

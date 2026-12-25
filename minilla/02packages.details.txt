@@ -4,15 +4,18 @@ Description:  Package names found in cpanfile.snapshot
 Columns:      package name, version, path
 Intended-For: Automated fetch routines, namespace documentation.
 Written-By:   Carton v1.0.35
-Line-Count:   209
-Last-Updated: Thu Dec 24 17:50:04 2026
+Line-Count:   237
+Last-Updated: Fri Dec 25 17:50:42 2026
 
 App::cpanminus                   1.7049  M/MI/MIYAGAWA/App-cpanminus-1.7049.tar.gz
+Class::Inspector                   1.36  P/PL/PLICEASE/Class-Inspector-1.36.tar.gz
+Class::Inspector::Functions        1.36  P/PL/PLICEASE/Class-Inspector-1.36.tar.gz
 Class::Method::Modifiers           2.15  E/ET/ETHER/Class-Method-Modifiers-2.15.tar.gz
 common::sense                      3.75  M/ML/MLEHMANN/common-sense-3.75.tar.gz
 Data::OptList                     0.115  R/RJ/RJBS/Data-OptList-0.115.tar.gz
 Data::Section                  0.200008  R/RJ/RJBS/Data-Section-0.200008.tar.gz
 Data::Section::Simple              0.07  M/MI/MIYAGAWA/Data-Section-Simple-0.07.tar.gz
+ExtUtils::CChecker                 0.12  P/PE/PEVANS/ExtUtils-CChecker-0.12.tar.gz
 ExtUtils::Config                  0.010  L/LE/LEONT/ExtUtils-Config-0.010.tar.gz
 ExtUtils::Config::MakeMaker       0.010  L/LE/LEONT/ExtUtils-Config-0.010.tar.gz
 ExtUtils::Helpers                 0.028  L/LE/LEONT/ExtUtils-Helpers-0.028.tar.gz
@@ -21,6 +24,8 @@ ExtUtils::Helpers::VMS            0.028  L/LE/LEONT/ExtUtils-Helpers-0.028.tar.g
 ExtUtils::Helpers::Windows        0.028  L/LE/LEONT/ExtUtils-Helpers-0.028.tar.gz
 ExtUtils::InstallPaths            0.015  L/LE/LEONT/ExtUtils-InstallPaths-0.015.tar.gz
 File::pushd                       1.016  D/DA/DAGOLDEN/File-pushd-1.016.tar.gz
+File::ShareDir                    1.118  R/RE/REHSACK/File-ShareDir-1.118.tar.gz
+File::ShareDir::Install            0.14  E/ET/ETHER/File-ShareDir-Install-0.14.tar.gz
 File::Which                        1.27  P/PL/PLICEASE/File-Which-1.27.tar.gz
 JSON::PP::Boolean                  1.01  M/ML/MLEHMANN/Types-Serialiser-1.01.tar.gz
 Method::Generate::Accessor        undef  H/HA/HAARG/Moo-2.005005.tar.gz
@@ -79,6 +84,25 @@ Minilla::ReleaseTest              undef  S/SO/SONGMU/Minilla-v3.3.2.tar.gz
 Minilla::Unsupported              undef  S/SO/SONGMU/Minilla-v3.3.2.tar.gz
 Minilla::Util                     undef  S/SO/SONGMU/Minilla-v3.3.2.tar.gz
 Minilla::WorkDir                  undef  S/SO/SONGMU/Minilla-v3.3.2.tar.gz
+Module::Build                    0.4234  L/LE/LEONT/Module-Build-0.4234.tar.gz
+Module::Build::Base              0.4234  L/LE/LEONT/Module-Build-0.4234.tar.gz
+Module::Build::Compat            0.4234  L/LE/LEONT/Module-Build-0.4234.tar.gz
+Module::Build::Config            0.4234  L/LE/LEONT/Module-Build-0.4234.tar.gz
+Module::Build::Cookbook          0.4234  L/LE/LEONT/Module-Build-0.4234.tar.gz
+Module::Build::Dumper            0.4234  L/LE/LEONT/Module-Build-0.4234.tar.gz
+Module::Build::Notes             0.4234  L/LE/LEONT/Module-Build-0.4234.tar.gz
+Module::Build::Platform::aix     0.4234  L/LE/LEONT/Module-Build-0.4234.tar.gz
+Module::Build::Platform::cygwin  0.4234  L/LE/LEONT/Module-Build-0.4234.tar.gz
+Module::Build::Platform::darwin  0.4234  L/LE/LEONT/Module-Build-0.4234.tar.gz
+Module::Build::Platform::Default 0.4234  L/LE/LEONT/Module-Build-0.4234.tar.gz
+Module::Build::Platform::MacOS   0.4234  L/LE/LEONT/Module-Build-0.4234.tar.gz
+Module::Build::Platform::os2     0.4234  L/LE/LEONT/Module-Build-0.4234.tar.gz
+Module::Build::Platform::Unix    0.4234  L/LE/LEONT/Module-Build-0.4234.tar.gz
+Module::Build::Platform::VMS     0.4234  L/LE/LEONT/Module-Build-0.4234.tar.gz
+Module::Build::Platform::VOS     0.4234  L/LE/LEONT/Module-Build-0.4234.tar.gz
+Module::Build::Platform::Windows 0.4234  L/LE/LEONT/Module-Build-0.4234.tar.gz
+Module::Build::PodParser         0.4234  L/LE/LEONT/Module-Build-0.4234.tar.gz
+Module::Build::PPMMaker          0.4234  L/LE/LEONT/Module-Build-0.4234.tar.gz
 Module::Build::Tiny               0.053  L/LE/LEONT/Module-Build-Tiny-0.053.tar.gz
 Module::BumpVersion               undef  S/SO/SONGMU/Minilla-v3.3.2.tar.gz
 Module::CPANfile                 1.1004  M/MI/MIYAGAWA/Module-CPANfile-1.1004.tar.gz
@@ -216,3 +240,7 @@ URI::WithBase                      5.40  O/OA/OALDERS/URI-5.40.tar.gz
 URI::ws                            5.40  O/OA/OALDERS/URI-5.40.tar.gz
 URI::wss                           5.40  O/OA/OALDERS/URI-5.40.tar.gz
 Version::Next                     1.000  D/DA/DAGOLDEN/Version-Next-1.000.tar.gz
+XS::Parse::Infix                   0.52  P/PE/PEVANS/XS-Parse-Keyword-0.52.tar.gz
+XS::Parse::Infix::Builder          0.52  P/PE/PEVANS/XS-Parse-Keyword-0.52.tar.gz
+XS::Parse::Keyword                 0.52  P/PE/PEVANS/XS-Parse-Keyword-0.52.tar.gz
+XS::Parse::Keyword::Builder        0.52  P/PE/PEVANS/XS-Parse-Keyword-0.52.tar.gz
