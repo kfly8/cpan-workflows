@@ -20,6 +20,8 @@ jobs:
           enable-modules-cache: false
       - run: cpm install -g --no-default-resolvers --resolver 02packages,02packages.details.txt,https://cpan.metacpan.org
         working-directory: minilla
+      # What the Build.PL of a module in XS loads
+      - run: perl -MModule::Build -MXS::Parse::Keyword::Builder -e 'print "$Module::Build::VERSION $XS::Parse::Keyword::Builder::VERSION\n"'
       - run: |
           git config --global user.name ci
           git config --global user.email ci@example.com
