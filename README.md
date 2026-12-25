@@ -116,9 +116,13 @@ Then, in the settings of the repository:
 
 ### From versions such as 0.10
 
-tagpr only knows versions such as v1.2.3. For CPAN, 0.10 is v0.100.0, and v0.11.0 is older than it. Before the first release,
-add the tag `v0.100.0` to the commit of 0.10: the next version is then v0.100.1, or v1.0.0 with the label `tagpr:major`.
-[`check-version.pl`](author/check-version.pl) refuses the ones CPAN would see as older.
+tagpr only knows versions such as v1.2.3. For CPAN, 0.10 is v0.100.0, and v0.11.0 is older than it. Before the first release:
+
+- write `v0.100.0` instead of `0.10` in the module and in `META.json`, as `minil prepare` refuses to change the format;
+- add the tag `v0.100.0` to the commit of 0.10.
+
+The next version is then v0.100.1, or v1.0.0 with the label `tagpr:major`. [`check-version.pl`](author/check-version.pl) refuses
+the ones CPAN would see as older.
 
 ## What is locked
 
