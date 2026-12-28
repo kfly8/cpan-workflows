@@ -6,6 +6,7 @@ Reusable workflows of GitHub Actions, shared by the CPAN modules of [kfly8](http
 | Workflow | |
 | --- | --- |
 | [`test.yml`](.github/workflows/test.yml) | Tests on Perl 5.24 to 5.44, and builds the distribution as a release would ([`dist.yml`](.github/workflows/dist.yml)) |
+| [`mutation.yml`](.github/workflows/mutation.yml) | Shows which lines of a pull request the tests run, but do not check, with [Test2::Mutation](https://metacpan.org/pod/Test2::Mutation) |
 | [`tagpr.yml`](.github/workflows/tagpr.yml) | Keeps a pull request open with the next release, thanks to [tagpr](https://github.com/Songmu/tagpr) and `minil prepare` |
 | [`release.yml`](.github/workflows/release.yml) | Builds and attests the archive ([`build.yml`](.github/workflows/build.yml)), uploads it to PAUSE, then creates the release on GitHub |
 
@@ -47,6 +48,28 @@ jobs:
 ```
 
 A module with its own tests can call `dist.yml` instead of `test.yml`.
+
+`.github/workflows/mutation.yml`
+
+```yaml
+name: mutation
+on:
+  pull_request:
+    paths: ["lib/**.pm"]
+permissions:
+  contents: read
+concurrency:
+  group: mutation-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  mutation:
+    uses: kfly8/cpan-workflows/.github/workflows/mutation.yml@<commit> # v1.3.0
+```
+
+It only looks at the lines of `lib` that the pull request changes, and shows the mutants that survive next to them and in the
+summary of the job. They are not a failure, as some do no harm. Do not make this check a required one: it does not run for a
+pull request without a module. When `test.yml` gets `modules` or `integration-modules`, give all of them as `modules` here, or
+the lines that only these tests run are "not reached".
 
 `.github/workflows/tagpr.yml`
 
