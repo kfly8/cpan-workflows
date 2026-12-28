@@ -11,8 +11,8 @@ on:
 permissions: {}
 jobs:
   mutation:
-    # A release only changes the version
-    if: ${{ !startsWith(github.head_ref, 'tagpr-from-') }}
+    # A release only changes the version, and the tests of a draft may not be there yet
+    if: ${{ !startsWith(github.head_ref, 'tagpr-from-') && !github.event.pull_request.draft }}
     runs-on: ubuntu-26.04
     timeout-minutes: 40
     permissions:
@@ -20,42 +20,18 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: ${{ job.workflow_repository }}
-          ref: ${{ job.workflow_sha }}
-          persist-credentials: false
-      - run: mv mutation "$RUNNER_TEMP"
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
           fetch-depth: 2 # the merge of the pull request, and the branch that it goes to
           persist-credentials: false
-      # Only the modules: a pull request also changes tests, documents, images...
-      - id: diff
-        run: |
-          git diff --diff-filter=d HEAD^1 HEAD -- 'lib/*.pm' > "$RUNNER_TEMP/modules.diff"
-          if test -s "$RUNNER_TEMP/modules.diff"; then
-            echo 'has-modules=true' >> "$GITHUB_OUTPUT"
-          else
-            echo 'This pull request changes no module in `lib`.' | tee -a "$GITHUB_STEP_SUMMARY"
-          fi
-      - if: steps.diff.outputs.has-modules
-        uses: shogo82148/actions-setup-perl@5ea674d4659deeadfc66a192e90a239404c012f2 # v1.44.6
+      - uses: shogo82148/actions-setup-perl@5ea674d4659deeadfc66a192e90a239404c012f2 # v1.44.6
         with:
           perl-version: "5.42"
           enable-modules-cache: false
       # Not locked, as in test.yml: this job can only read the repository
-      - if: steps.diff.outputs.has-modules
-        run: cpm install -g --with-all && cpm install -g Test2::Tools::FastCheck Test2::Mutation $MODULES
+      - run: cpm install -g --with-all && cpm install -g Test2::Tools::FastCheck Test2::Mutation $MODULES
         env:
           MODULES: ${{ inputs.modules }}
-      - if: steps.diff.outputs.has-modules
-        run: |
-          blib=
-          if test -n "$(git ls-files '*.xs')"; then
-            perl Build.PL
-            ./Build
-            blib=--blib
-          fi
-          status=0
-          timeout --kill-after 1m 30m test2-mutation --jobs "$(nproc)" $blib --in-diff "$RUNNER_TEMP/modules.diff" \
-            > "$RUNNER_TEMP/output" 2> "$RUNNER_TEMP/errors" || status=$?
-          perl "$RUNNER_TEMP/mutation/report.pl" "$status" "$RUNNER_TEMP/output" "$RUNNER_TEMP/errors"
+      - if: ${{ hashFiles('**/*.xs') }}
+        run: perl Build.PL && ./Build
+      - uses: kfly8/test2-mutation-action@a56ce6899adf5a03d7686a004eef80232e4df3de # v1.0.0
+        with:
+          options: ${{ hashFiles('**/*.xs') && '--blib' || '' }}

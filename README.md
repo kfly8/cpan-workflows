@@ -55,6 +55,7 @@ A module with its own tests can call `dist.yml` instead of `test.yml`.
 name: mutation
 on:
   pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
     paths: ["lib/**.pm"]
 permissions:
   contents: read
@@ -63,12 +64,13 @@ concurrency:
   cancel-in-progress: true
 jobs:
   mutation:
-    uses: kfly8/cpan-workflows/.github/workflows/mutation.yml@<commit> # v1.3.0
+    uses: kfly8/cpan-workflows/.github/workflows/mutation.yml@<commit> # v1.4.0
 ```
 
 It only looks at the lines of `lib` that the pull request changes, and shows the mutants that survive next to them and in the
-summary of the job. They are not a failure, as some do no harm. Do not make this check a required one: it does not run for a
-pull request without a module. When `test.yml` gets `modules` or `integration-modules`, give all of them as `modules` here, or
+summary of the job, with [test2-mutation-action](https://github.com/kfly8/test2-mutation-action). They are not a failure, as
+some do no harm. It starts when the pull request is no draft anymore. Do not make this check a required one: it does not run
+for a pull request without a module. When `test.yml` gets `modules` or `integration-modules`, give all of them as `modules` here, or
 the lines that only these tests run are "not reached".
 
 `.github/workflows/tagpr.yml`
