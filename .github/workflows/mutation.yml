@@ -49,14 +49,13 @@ jobs:
           MODULES: ${{ inputs.modules }}
       - if: steps.diff.outputs.has-modules
         run: |
-          include=
+          blib=
           if test -n "$(git ls-files '*.xs')"; then
             perl Build.PL
             ./Build
-            # Not --blib: the diff is about the files in lib
-            include='--include lib --include blib/arch'
+            blib=--blib
           fi
           status=0
-          timeout --kill-after 1m 30m test2-mutation --jobs "$(nproc)" $include --in-diff "$RUNNER_TEMP/modules.diff" \
+          timeout --kill-after 1m 30m test2-mutation --jobs "$(nproc)" $blib --in-diff "$RUNNER_TEMP/modules.diff" \
             > "$RUNNER_TEMP/output" 2> "$RUNNER_TEMP/errors" || status=$?
           perl "$RUNNER_TEMP/mutation/report.pl" "$status" "$RUNNER_TEMP/output" "$RUNNER_TEMP/errors"
