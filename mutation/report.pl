@@ -15,10 +15,16 @@ if (my $path = $ENV{GITHUB_STEP_SUMMARY}) {
     print $out summary($status, $output, $errors);
     close $out or die "$path: $!";
 }
-exit(has_worked($status, $errors) ? 0 : 1);
+exit(is_too_slow($status) || has_worked($status, $output) ? 0 : 1);
 
-# 1 is for mutants that survive, 2 also for tests that it cannot use, and 124 comes from timeout
-sub has_worked ($status, $errors) { return $status =~ /\A(?:0|1|124)\z/ || $status == 2 && $errors !~ /^test2-mutation: /m }
+# From timeout, the second one when it had to kill the command
+sub is_too_slow ($status) { return $status == 124 || $status == 137 }
+
+# 1 is for mutants that survive, and 2 for tests that it cannot use. But perl also exits with them, such as when a module
+# is missing: the output has to end as it should.
+sub has_worked ($status, $output) {
+    return $status =~ /\A[012]\z/ && $output =~ /^(?:[0-9]+ mutants\b|The diff changes nothing\b)[^\n]*\n*\z/m;
+}
 
 # GitHub shows the first ten of a step
 sub annotations ($output) {
@@ -35,9 +41,9 @@ sub escape ($text) { return $text =~ s/%/%25/gr =~ s/\r/%0D/gr =~ s/\n/%0A/gr }
 
 sub summary ($status, $output, $errors) {
     my ($last) = $output =~ /([^\n]+)\n*\z/;
-    my $result = !has_worked($status, $errors) ? 'It does not work here.'
-        : $status == 124                       ? 'This takes too long for all that the pull request changes, and has stopped.'
-        :                                        $last // '';
+    my $result = is_too_slow($status) ? 'This takes too long for all that the pull request changes, and has stopped.'
+        : has_worked($status, $output) ? $last
+        :                                'It does not work here.';
     my $text = "### Mutation testing\n\n$result\n\n";
     if (annotations($output)) {
         $text .= "- **survived**: the tests run this line, but do not notice the change. Some changes do no harm, and need no test.\n"

@@ -56,6 +56,6 @@ jobs:
             blib=--blib
           fi
           status=0
-          timeout 30m test2-mutation --jobs "$(nproc)" $blib --in-diff "$RUNNER_TEMP/modules.diff" \
+          timeout --kill-after 1m 30m test2-mutation --jobs "$(nproc)" $blib --in-diff "$RUNNER_TEMP/modules.diff" \
             > "$RUNNER_TEMP/output" 2> "$RUNNER_TEMP/errors" || status=$?
           perl "$RUNNER_TEMP/mutation/report.pl" "$status" "$RUNNER_TEMP/output" "$RUNNER_TEMP/errors"

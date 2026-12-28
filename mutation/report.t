@@ -56,10 +56,14 @@ subtest 'tests that cannot be used' => sub {
 
 subtest 'what does not work' => sub {
     is +(report(2, '', "test2-mutation: not a unified diff\n"))[0], 1, 'an error of the command';
+    is +(report(2, '', "Can't locate B/SourceMap.pm in \@INC\n"))[0], 1, 'a module that is missing';
+    is +(report(1, "lib/Price.pm:5:19: survived\n"))[0], 1, 'an output without its end';
     is +(report(139, ''))[0], 1, 'a crash';
-    my ($exit, undef, $summary) = report(124, '');
-    is $exit, 0, 'but not to be slow';
-    like $summary, qr/too long/, 'which is in the summary';
+    for my $status (124, 137) {
+        my ($exit, undef, $summary) = report($status, '');
+        is $exit, 0, "but not to be slow: $status";
+        like $summary, qr/too long/, 'which is in the summary';
+    }
 };
 
 subtest 'text with a meaning for GitHub' => sub {
