@@ -8,7 +8,8 @@ use v5.38;
 my ($status, @paths) = @ARGV;
 my ($output, $errors) = map { read_file($_) } @paths;
 
-print $output, $errors, "\n", annotations($output);
+# The output of a test could stop the commands of GitHub, so they come first
+print annotations($output), $output, $errors;
 if (my $path = $ENV{GITHUB_STEP_SUMMARY}) {
     open my $out, '>>', $path or die "$path: $!";
     print $out summary($status, $output, $errors);

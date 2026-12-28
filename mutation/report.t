@@ -34,9 +34,9 @@ TEXT
 subtest 'a mutant that survives' => sub {
     my ($exit, $log, $summary) = report(1, $survived);
     is $exit, 0, 'is no failure';
-    like $log, qr/^\Q$survived\E/, 'is in the log';
-    like $log, qr/^::warning file=lib\/Price\.pm,line=5,title=Mutant survived::- .* 500;%0A\+ .* 500;$/m, 'and next to its line';
-    like $summary, qr/^3 mutants: 2 killed, 1 survived\. Mutation score: 67%$/m, 'the summary starts with the numbers';
+    like $log, qr/^\Q$survived\E\z/m, 'is in the log';
+    like $log, qr/\A::warning file=lib\/Price\.pm,line=5,title=Mutant survived::- .* 500;%0A\+ .* 500;$/m, 'after what shows it next to its line';
+    like $summary, qr/\A### Mutation testing\n\n3 mutants: 2 killed, 1 survived\. Mutation score: 67%\n/, 'the summary starts with the numbers';
     like $summary, qr/^~~~diff\n\Q$survived\E~~~$/m, 'and shows the change';
 };
 
