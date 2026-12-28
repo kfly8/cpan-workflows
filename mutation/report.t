@@ -62,7 +62,7 @@ subtest 'what does not work' => sub {
     for my $status (124, 137) {
         my ($exit, undef, $summary) = report($status, '');
         is $exit, 0, "but not to be slow: $status";
-        like $summary, qr/too long/, 'which is in the summary';
+        like $summary, qr/stopped/, 'which is in the summary';
     }
 };
 
@@ -70,6 +70,8 @@ subtest 'text with a meaning for GitHub' => sub {
     my ($exit, $log, $summary) = report(1, "lib/A,b.pm:1:2: survived\n-   \$x % 2 ~~~~\n+   \$x * 2\n~~~~ x\n\n1 mutants: 1 survived. Mutation score: 0%\n");
     like $log, qr/file=lib\/A%2Cb\.pm,line=1,.*::-   \$x %25 2/, 'is escaped';
     like $summary, qr/^~~~~~diff$/m, 'and cannot end the block';
+    ($exit, $log) = report(2, "lib/A.pm:1:2: survived: negated the condition of ?:\n    f() ? 1 : 0\n    ^\n\n1 mutants: 1 survived. Mutation score: 0%\n", "t/a.t: it fails");
+    like $log, qr/^::warning file=lib\/A\.pm,line=1,title=Mutant survived%3A negated the condition of \?%3A::    f/m, 'also in the title';
 };
 
 done_testing;

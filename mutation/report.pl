@@ -8,17 +8,16 @@ use v5.38;
 my ($status, @paths) = @ARGV;
 my ($output, $errors) = map { read_file($_) } @paths;
 
-print $output, $errors;
-print annotations($output);
+print $output, $errors, "\n", annotations($output);
 if (my $path = $ENV{GITHUB_STEP_SUMMARY}) {
     open my $out, '>>', $path or die "$path: $!";
     print $out summary($status, $output, $errors);
     close $out or die "$path: $!";
 }
-exit(is_too_slow($status) || has_worked($status, $output) ? 0 : 1);
+exit(was_stopped($status) || has_worked($status, $output) ? 0 : 1);
 
-# From timeout, the second one when it had to kill the command
-sub is_too_slow ($status) { return $status == 124 || $status == 137 }
+# By timeout. 137 is a command that it had to kill, or that the system did, as there was no memory left.
+sub was_stopped ($status) { return $status == 124 || $status == 137 }
 
 # 1 is for mutants that survive, and 2 for tests that it cannot use. But perl also exits with them, such as when a module
 # is missing: the output has to end as it should.
@@ -31,17 +30,18 @@ sub annotations ($output) {
     my @found;
     for my $part (split /\n\n+/, $output) {
         my ($path, $line, $what, $change) = $part =~ /\A(.+?):([0-9]+):[0-9]+: ([^\n]+)\n(.*)\z/s or next;
-        my $file = escape($path) =~ s/:/%3A/gr =~ s/,/%2C/gr;
-        push @found, "::warning file=$file,line=$line,title=Mutant " . escape($what) . '::' . escape($change) . "\n";
+        my $file = escape_property($path);
+        push @found, "::warning file=$file,line=$line,title=Mutant " . escape_property($what) . '::' . escape($change) . "\n";
     }
     return @found;
 }
 
 sub escape ($text) { return $text =~ s/%/%25/gr =~ s/\r/%0D/gr =~ s/\n/%0A/gr }
+sub escape_property ($text) { return escape($text) =~ s/:/%3A/gr =~ s/,/%2C/gr }
 
 sub summary ($status, $output, $errors) {
     my ($last) = $output =~ /([^\n]+)\n*\z/;
-    my $result = is_too_slow($status) ? 'This takes too long for all that the pull request changes, and has stopped.'
+    my $result = was_stopped($status) ? 'This takes too long, or too much memory, for all that the pull request changes. It was stopped.'
         : has_worked($status, $output) ? $last
         :                                'It does not work here.';
     my $text = "### Mutation testing\n\n$result\n\n";
