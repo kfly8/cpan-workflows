@@ -24,7 +24,11 @@ jobs:
         with:
           perl-version: "5.42.3" # exact, to get the same archive
           enable-modules-cache: false
-      - run: cpm install -g --no-default-resolvers --resolver 02packages,02packages.details.txt,https://cpan.metacpan.org
+      - run: '"$RUNNER_TEMP/author/caravan.sh"'
+      - run: |
+          caravan install --frozen --local
+          echo "$PWD/local/bin" >> "$GITHUB_PATH"
+          echo "PERL5LIB=$PWD/local/lib/perl5" >> "$GITHUB_ENV"
         working-directory: ${{ runner.temp }}/minilla
       # tagpr goes on when minil prepare fails: its pull request would release META.json with the previous version
       - run: perl "$RUNNER_TEMP/author/check-version.pl"

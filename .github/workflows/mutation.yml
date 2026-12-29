@@ -20,6 +20,12 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+      - run: mv author "$RUNNER_TEMP"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
           fetch-depth: 2 # the merge of the pull request, and the branch that it goes to
           persist-credentials: false
       - uses: shogo82148/actions-setup-perl@5ea674d4659deeadfc66a192e90a239404c012f2 # v1.44.6
@@ -27,7 +33,12 @@ jobs:
           perl-version: "5.42"
           enable-modules-cache: false
       # Not locked, as in test.yml: this job can only read the repository
-      - run: cpm install -g --with-all && cpm install -g Test2::Tools::FastCheck Test2::Mutation $MODULES
+      - uses: miyagawa/setup-caravan@563ea9c83c0cd6e759cd66c56450db0e18719872 # v1.0.0
+        with:
+          perl-version: system
+          cache-dependency-path: cpanfile
+          cache-suffix: -mutation
+      - run: '"$RUNNER_TEMP/author/dependencies.sh" Test2::Tools::FastCheck Test2::Mutation $MODULES'
         env:
           MODULES: ${{ inputs.modules }}
       - if: ${{ hashFiles('**/*.xs') }}

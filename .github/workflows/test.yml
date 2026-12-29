@@ -36,29 +36,33 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+      - run: mv author "$RUNNER_TEMP"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
           persist-credentials: false
       - uses: shogo82148/actions-setup-perl@5ea674d4659deeadfc66a192e90a239404c012f2 # v1.44.6
         with:
           perl-version: ${{ matrix.perl }}
           enable-modules-cache: false
-      - run: cpm install -g --with-all
-      - if: inputs.modules != ''
-        run: cpm install -g $MODULES
+      # The latest Caravan, to find problems early. The workflows for a release lock its version.
+      - uses: miyagawa/setup-caravan@563ea9c83c0cd6e759cd66c56450db0e18719872 # v1.0.0
+        with:
+          perl-version: system
+          cache-dependency-path: cpanfile
+      - run: '"$RUNNER_TEMP/author/dependencies.sh" $MODULES $INTEGRATION_MODULES $FASTCHECK $COVERAGE'
         env:
           MODULES: ${{ inputs.modules }}
-      - if: inputs.integration-modules != '' && contains(fromJSON('["5.42", "5.40"]'), matrix.perl)
-        run: cpm install -g $MODULES
-        env:
-          MODULES: ${{ inputs.integration-modules }}
-      - if: matrix.perl >= 5.36
-        run: cpm install -g Test2::Tools::FastCheck
+          INTEGRATION_MODULES: ${{ contains(fromJSON('["5.42", "5.40"]'), matrix.perl) && inputs.integration-modules || '' }}
+          FASTCHECK: ${{ matrix.perl >= 5.36 && 'Test2::Tools::FastCheck' || '' }}
+          COVERAGE: ${{ inputs.coverage && matrix.perl == '5.42' && 'Devel::Cover::Report::Coveralls' || '' }}
       - run: perl Build.PL
       - run: ./Build
       - run: ./Build test
       - if: inputs.coverage && matrix.perl == '5.42'
-        run: |
-          cpm install -g Devel::Cover::Report::Coveralls
-          cover -test -report coveralls -ignore_re '^/opt'
+        run: cover -test -report coveralls -ignore_re "^(/opt|$RUNNER_TEMP)"
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
