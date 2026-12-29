@@ -1,8 +1,8 @@
 #!/bin/sh
-# Puts Caravan on the PATH of a runner. Its releases have no attestation, so the checksum is here.
+# Puts Caravan on the PATH of a runner, for a release: the version and the checksum are locked here.
 set -eu
-version=1.0.0
-checksum=3d4f7857aeff49a948ae9c5687bb973c5b3e0bb8a38ca3dcea7bb0cfd010947f
+version=1.0.1
+checksum=65696887529a778b8fbb39afc0acc432989a4ebabdffa7865149c75c06d80e9e
 name=caravan-x86_64-unknown-linux-musl
 
 cd "$RUNNER_TEMP"

@@ -33,7 +33,11 @@ jobs:
           perl-version: "5.42"
           enable-modules-cache: false
       # Not locked, as in test.yml: this job can only read the repository
-      - run: '"$RUNNER_TEMP/author/caravan.sh"'
+      - uses: miyagawa/setup-caravan@563ea9c83c0cd6e759cd66c56450db0e18719872 # v1.0.0
+        with:
+          perl-version: system
+          cache-dependency-path: cpanfile
+          cache-suffix: -mutation
       - run: '"$RUNNER_TEMP/author/dependencies.sh" Test2::Tools::FastCheck Test2::Mutation $MODULES'
         env:
           MODULES: ${{ inputs.modules }}

@@ -47,7 +47,11 @@ jobs:
         with:
           perl-version: ${{ matrix.perl }}
           enable-modules-cache: false
-      - run: '"$RUNNER_TEMP/author/caravan.sh"'
+      # The latest Caravan, to find problems early. The workflows for a release lock its version.
+      - uses: miyagawa/setup-caravan@563ea9c83c0cd6e759cd66c56450db0e18719872 # v1.0.0
+        with:
+          perl-version: system
+          cache-dependency-path: cpanfile
       - run: '"$RUNNER_TEMP/author/dependencies.sh" $MODULES $INTEGRATION_MODULES $FASTCHECK $COVERAGE'
         env:
           MODULES: ${{ inputs.modules }}
