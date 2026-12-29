@@ -163,9 +163,9 @@ the ones CPAN would see as older.
 
 - Actions: by the SHA of their commit. None of them uses another one.
 - Minilla and its dependencies. They build what gets published, and `tagpr.yml` runs them next to a token which can push tags,
-  so they have to be trusted. [`minilla/`](minilla) has a `cpanfile`, and an index of CPAN reduced to what it needs: `cpm`
-  cannot install anything else. After having changed the `cpanfile`, run `perl author/lock.pl minilla` with Perl 5.42 and
-  Carton.
+  so they have to be trusted. [`minilla/`](minilla) has a `cpanfile`, and the versions and checksums of all that it needs.
+  After having changed the `cpanfile`, run [`caravan install`](https://github.com/miyagawa/caravan) there with Perl 5.42.
+- Caravan: by its checksum, in [`caravan.sh`](author/caravan.sh).
 - The dependencies of the tests are not, on purpose: they have to fail when a new version of a dependency breaks the module, as
   it would for the users. These jobs can only read the repository.
 
