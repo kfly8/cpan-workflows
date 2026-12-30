@@ -47,7 +47,6 @@ jobs:
         with:
           perl-version: ${{ matrix.perl }}
           enable-modules-cache: false
-      # The latest Caravan, to find problems early. The workflows for a release lock its version.
       - uses: miyagawa/setup-caravan@563ea9c83c0cd6e759cd66c56450db0e18719872 # v1.0.0
         with:
           perl-version: system
