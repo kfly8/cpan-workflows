@@ -1,0 +1,5 @@
+# The advisory lists no version with a fix. It is reported again from this date on.
+[[audit.ignore]]
+id = "CPANSA-App-cpanminus-2024-45321"
+reason = "Minilla only runs cpanm before it tests a module. The workflows never let it: minil dist has --no-test."
+until = "2027-06-30"

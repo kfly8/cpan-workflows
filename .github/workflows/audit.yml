@@ -1,0 +1,24 @@
+name: audit
+on:
+  schedule:
+    - cron: "17 0 * * 1" # each Monday morning in Japan
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - minilla/**
+      - author/caravan.sh
+      - .github/workflows/audit.yml
+permissions:
+  contents: read
+jobs:
+  # The versions that a release uses are locked, so they stay when a vulnerability is found in one of them
+  minilla:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: '"$GITHUB_WORKSPACE/author/caravan.sh"'
+      - run: caravan audit
+        working-directory: minilla
