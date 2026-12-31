@@ -57,9 +57,8 @@ jobs:
           INTEGRATION_MODULES: ${{ contains(fromJSON('["5.42", "5.40"]'), matrix.perl) && inputs.integration-modules || '' }}
           FASTCHECK: ${{ matrix.perl >= 5.36 && 'Test2::Tools::FastCheck' || '' }}
           COVERAGE: ${{ inputs.coverage && matrix.perl == '5.42' && 'Devel::Cover::Report::Coveralls' || '' }}
-      - run: perl Build.PL
-      - run: ./Build
-      - run: ./Build test
+      - run: '"$RUNNER_TEMP/author/build.sh"'
+      - run: prove --blib --recurse t
       - if: inputs.coverage && matrix.perl == '5.42'
         run: cover -test -report coveralls -ignore_re "^(/opt|$RUNNER_TEMP)"
         env:
