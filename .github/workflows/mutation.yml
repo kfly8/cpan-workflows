@@ -42,7 +42,7 @@ jobs:
         env:
           MODULES: ${{ inputs.modules }}
       - if: ${{ hashFiles('**/*.xs') }}
-        run: perl Build.PL && ./Build
+        run: '"$RUNNER_TEMP/author/build.sh"'
       - uses: kfly8/test2-mutation-action@a56ce6899adf5a03d7686a004eef80232e4df3de # v1.0.0
         with:
           options: ${{ hashFiles('**/*.xs') && '--blib' || '' }}

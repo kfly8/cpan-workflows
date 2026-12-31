@@ -3,7 +3,7 @@
 set -eu
 directory=$RUNNER_TEMP/dependencies
 mkdir -p "$directory"
-# caravan install is for a project: it leaves out the phases configure and build, which Build.PL and ./Build need, and takes
+# caravan install is for a project: it leaves out the phases configure and build, which build.sh needs, and takes
 # versions that work with every Perl that the cpanfile allows, not only with this one
 {
   sed -E -e "s/^on ['\"]?(configure|build)['\"]?/on 'develop'/" -e "/^requires ['\"]?perl['\"]?/d" cpanfile
