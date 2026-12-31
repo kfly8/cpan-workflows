@@ -167,8 +167,8 @@ the ones CPAN would see as older.
   After having changed the `cpanfile`, run [`caravan install`](https://github.com/miyagawa/caravan) there with Perl 5.42.
   It skips releases younger than three days.
   Each week, [`audit.yml`](.github/workflows/audit.yml) looks for known vulnerabilities in these versions. When it fails, run
-  `caravan audit --fix` there, with `--cooldown 0` if the fix is that young. If there is no fix and it does not matter here,
-  tell why in [`caravan.toml`](minilla/caravan.toml), with a date to look at it again.
+  `caravan audit --fix` there, with `--cooldown-exempt <module>` if the fix is that young. If there is no fix and it does not
+  matter here, tell why in [`caravan.toml`](minilla/caravan.toml), with a date to look at it again.
 - Caravan, where it installs Minilla: by its checksum, in [`caravan.sh`](author/caravan.sh).
 - The dependencies of the tests are not, on purpose: they have to fail when a new version of a dependency breaks the module, as
   it would for the users. The tests also take the latest Caravan. These jobs can only read the repository.
